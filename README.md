@@ -1,126 +1,24 @@
-# Atrium
+# Laboratory 12 - Atrium security fix
 
-Atrium is a small internal staff workspace. It has a staff directory, some shared
-documents, and a profile page. You will use it in class throughout this module.
+Problem chosen:
 
-It runs on your own machine. Nothing you do in it leaves your laptop.
+**B** - Profile update: Alice saves a change in Bob's profile
 
-## Before you start
+### Scans before fix
 
-You need **Node.js 24 or newer**. Check what you have:
+![](./lab12/before-check.png)
+![](./lab12/before-check%20access.png)
 
-```
-node --version
-```
+### The Fix
 
-If that command is not found, or the number is below 24, install Node 24 from
-<https://nodejs.org> and open a new terminal window afterwards.
+While this is not the best fix, it was solved by changing the id passed on the db request from an id passed in the page's request to the id of the user currently logged in. That means that Alice is still able to send a request of a profile update to a page with a different id than hers, but the update will update her own profile instead
 
-On Windows, use **PowerShell** or **Command Prompt**. Both work.
+![](./lab12/fix-id.png)
 
-## Setting it up
+### Verification
 
-Run these four commands, in this order, from inside the `atrium` folder.
+At first, the fix was causing an issue with Alice updating her own profile, but it was a wrong call of the user profile information stored in session. After it was fixed, a test was made updating Alice's own profile through normal means, which was successful, and changing the request to another employee's id. The request with another id was successful but, as intended, only updated Alice's own profile. The NPM check was also re-run and the issue is no longer being reported.
 
-```
-npm ci
-npm run reset
-npm run doctor
-npm start
-```
-
-Then open <http://localhost:9090> in your browser.
-
-What each one does:
-
-| Command | What it does |
-|---|---|
-| `npm ci` | Downloads the libraries Atrium needs. Takes a minute the first time. |
-| `npm run reset` | Fills the database with the same starting data every time. |
-| `npm run doctor` | Checks your setup and tells you if anything is wrong. |
-| `npm start` | Starts Atrium on port 9090. Press `Ctrl` and `C` together to stop it. |
-
-## Signing in
-
-Three accounts exist. They are not real people.
-
-| Username | Password | Role |
-|---|---|---|
-| `alice.nolan` | `SpringRiver44` | staff |
-| `bob.keane` | `CopperLane19` | staff |
-| `morgan.doyle` | `QuietHarbour08` | administrator |
-
-## Your own work
-
-Keep your lab notes and write-ups in a folder called `my-work` inside this
-folder. Copy each week's template from `labs/` into it and fill in the copy.
-Git ignores `my-work`, so `git pull` never changes or conflicts with your notes.
-
-## Starting again
-
-If you change something and want to go back to the beginning:
-
-```
-npm run reset
-```
-
-This resets **the data only**. It never touches files you have edited. Your own
-changes to the code are safe.
-
-## Checking it still works
-
-```
-npm test
-```
-
-This checks that Atrium behaves the way it should: signing in works, the
-directory lists people, the profile page loads. Run it after you change
-something, to see whether you broke anything.
-
-## Checking the directory search
-
-```
-npm run check
-```
-
-This tries four searches in the directory and says, for each one, the result
-a working directory should give and the result yours gave: GREEN when they
-match, RED when they do not. It uses its own fresh copy of the starting data,
-so Atrium does not need to be running and your data is not touched.
-
-```
-npm run check:versions
-```
-
-This runs the same searches against five different versions of the search
-code, to compare them. It does not change your own Atrium.
-
-Two more checks work the same way:
-
-| Command | What it checks |
-|---|---|
-| `npm run check:access` | Who may read and change each profile, and who may list every account. |
-| `npm run check:session` | Where the session key comes from, the session cookie's settings, and what a failed request shows. |
-
-## If something goes wrong
-
-**`npm ci` fails.** Check your Node version is 24 or newer. If you are on a
-university or office network, it may be blocking the download. Try a different
-network.
-
-**Port 9090 is already in use.** Something else on your machine is using it.
-Close it, or start Atrium on a different port:
-
-```
-PORT=9100 npm start          (macOS and Linux)
-$env:PORT=9100; npm start    (Windows PowerShell)
-```
-
-**The page will not load.** Make sure `npm start` is still running in your
-terminal. It has to stay open while you use Atrium.
-
-**Something looks broken and you do not know why.** Run `npm run doctor`. It
-checks your setup and says what is wrong.
-
-If you are still stuck, bring it to class. Setup problems are never the point of
-the exercise, and there is always another way to do the work.
+![](./lab12/alice-save-successful.png)
+![](./lab12/alice-other-save-success.png)
+![](./lab12/after-check-access.png)
